@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GFGetter — Your Personal Dating Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Canvas — deep forest dark */
+  --bg:#07100a;--card:#0f1e12;--card2:#162b1a;
+  /* Brand — warm gold */
+  --gold:#e8a825;--gold2:#f5c84a;--gold-dark:#b07c10;
+  --gold-dim:rgba(232,168,37,.12);--gold-glow:rgba(232,168,37,.28);
+  /* Text */
+  --text:#dff0e2;--muted:#6b9a72;
+  /* Borders */
+  --border:#1f3823;--border2:#182e1c;
+  /* Dark surfaces (hero & quotes — slightly elevated) */
+  --dark:#0d2015;--dark-card:#162b1a;--dark-text:#dff0e2;--dark-muted:#6b9a72;--dark-border:#2a4a30;
+  /* Semantic */
+  --success:#22c55e;--danger:#f87171;--warn:#fbbf24;--info:#60a5fa;
+  --radius:14px;--shadow:0 4px 24px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* AMBIENT ORBS — vivid green & coral on dark forest canvas */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.28}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,#16a34a,transparent 70%);top:-200px;right:-140px;animation:orbF1 26s ease-in-out infinite alternate}
+.orb2{width:520px;height:520px;background:radial-gradient(circle,#c8880a,transparent 70%);bottom:-100px;left:-150px;animation:orbF2 32s ease-in-out infinite alternate}
+.orb3{width:340px;height:340px;background:radial-gradient(circle,#0d9a3e,transparent 70%);top:45%;left:45%;animation:orbF3 22s ease-in-out infinite alternate}
+@keyframes orbF1{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,70px) scale(1.14)}}
+@keyframes orbF2{from{transform:translate(0,0) scale(1)}to{transform:translate(55px,-45px) scale(1.10)}}
+@keyframes orbF3{from{transform:translate(0,0) scale(1)}to{transform:translate(-35px,25px) scale(.86)}}
+.grid-overlay{display:none}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;background:rgba(7,16,10,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem}
+.hdr{max-width:1220px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
+.logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo-icon{width:42px;height:42px;background:var(--gold);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 0 0 1px var(--gold-dark),0 4px 16px var(--gold-glow)}
+.logo-word{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.55rem;letter-spacing:-.5px;line-height:1}
+.logo-word span{color:var(--gold)}
+.logo-tag{font-size:.63rem;color:var(--muted);font-weight:500;letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.76rem;font-weight:500;letter-spacing:.2px;padding:6px 10px;border-radius:8px;transition:all .18s;white-space:nowrap}
+nav a:hover{color:var(--gold);background:var(--gold-dim)}
+
+/* APP SHELL + SIDEBAR */
+.app-shell{display:flex;align-items:flex-start;min-height:calc(100vh - 68px)}
+.sidebar{width:210px;flex-shrink:0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;padding:1.4rem .75rem 2rem;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--border);background:rgba(7,16,10,.6);backdrop-filter:blur(20px);z-index:100}
+.sidebar-label{font-size:.58rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(107,154,114,.38);padding:12px 10px 5px;margin-top:4px}
+.sidebar a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;text-decoration:none;font-size:.8rem;font-weight:500;color:var(--muted);transition:all .18s;white-space:nowrap}
+.sidebar a .si{font-size:13px;width:17px;text-align:center;flex-shrink:0;opacity:.75}
+.sidebar a:hover{background:var(--gold-dim);color:var(--gold)}
+.sidebar a:hover .si{opacity:1}
+.sidebar-foot{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border)}
+@media(max-width:920px){.sidebar{display:none}}
+
+/* BENTO GRID ROWS */
+.bento-row{display:grid;gap:3rem;margin-bottom:0;align-items:start}
+.bento-row > section{margin-bottom:5rem}
+.b-2-3{grid-template-columns:2fr 3fr}
+.b-3-2{grid-template-columns:3fr 2fr}
+.b-1-1{grid-template-columns:1fr 1fr}
+@media(max-width:1080px){.b-2-3,.b-3-2,.b-1-1{grid-template-columns:1fr}}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* MAIN LAYOUT */
+main{flex:1;min-width:0;padding:3rem 4rem;position:relative;z-index:1}
+section{margin-bottom:5rem;animation:fadeUp .55s ease both}
+section:nth-child(1){animation-delay:.07s}section:nth-child(2){animation-delay:.13s}
+section:nth-child(3){animation-delay:.19s}section:nth-child(4){animation-delay:.25s}
+section:nth-child(5){animation-delay:.31s}section:nth-child(6){animation-delay:.37s}
+section:nth-child(7){animation-delay:.43s}section:nth-child(8){animation-delay:.49s}
+section:nth-child(9){animation-delay:.55s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION TITLES — editorial serif */
+.stitle{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.1rem;display:flex;align-items:center;gap:10px;margin-bottom:2rem;color:var(--text);line-height:1.3;letter-spacing:-.01em;padding:9px 16px 9px 18px;border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(232,168,37,.07),transparent);border-radius:0 8px 8px 0}
+.stitle::after{display:none}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2.2rem;box-shadow:var(--shadow);transition:transform .2s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold-glow),var(--shadow)}
+.glass{background:var(--dark)!important;backdrop-filter:blur(20px);border:1px solid var(--dark-border)!important}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;letter-spacing:.1px;transition:all .15s;text-decoration:none;white-space:nowrap;position:relative;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold2);color:#0a1a0c;box-shadow:0 0 0 1px var(--gold),0 4px 18px var(--gold-glow)}
+.btn-gold:disabled,.btn-gold[disabled]{background:var(--gold2);color:#0a1a0c;opacity:1!important;cursor:default}
+.btn-gold::after{content:'';position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:rgba(255,255,255,.2);transform:skewX(-20deg);transition:left .42s}
+.btn-gold:hover::after{left:160%}
+.btn-gold:hover{background:var(--gold);color:#0a1a0c;box-shadow:0 0 0 1px var(--gold2),0 6px 22px var(--gold-glow);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn-outline:hover{background:var(--gold-dim)}
+.btn-ghost{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.btn-danger{background:rgba(220,38,38,.08);color:var(--danger);border:1px solid rgba(220,38,38,.22)}
+.btn-danger:hover{background:rgba(220,38,38,.15)}
+.btn-sm{padding:6px 12px;font-size:.75rem}
+.btn-xs{padding:4px 8px;font-size:.7rem}
+
+/* INPUTS */
+input,textarea,select{background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.92rem;padding:12px 16px;width:100%;transition:border-color .2s,box-shadow .2s;outline:none;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);background:var(--card)}
+select option{background:var(--card);color:var(--text)}
+label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.7px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
+.form-group{margin-bottom:1.6rem}
+.badge{background:var(--gold-dim);color:var(--gold-dark);border:1px solid var(--gold-glow);padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:600;display:inline-block}
+
+/* HERO — dark forest for drama */
+.hero-card{background:#0d2015;border:1px solid rgba(22,163,74,.25);border-radius:20px;padding:3.5rem;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(22,163,74,.1),0 24px 60px rgba(0,0,0,.5)}
+.hero-card::before{content:'';position:absolute;top:-100px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(22,163,74,.18),transparent 60%);pointer-events:none}
+.hero-card::after{content:'';position:absolute;bottom:-70px;left:-50px;width:320px;height:320px;background:radial-gradient(circle,rgba(200,136,10,.18),transparent 60%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;flex-wrap:wrap;gap:1.5rem;position:relative;z-index:1}
+.hero-left{flex:1;min-width:200px}
+.hero-date{font-size:.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--dark-muted);margin-bottom:10px}
+.hero-challenge{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(1.35rem,3.2vw,2rem);line-height:1.25;color:var(--dark-text)}
+.hero-challenge span{color:var(--gold2)}
+.hero-right{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.streak-widget{text-align:center;background:rgba(217,94,43,.1);border:1px solid rgba(217,94,43,.28);border-radius:16px;padding:1.3rem 1.8rem;min-width:120px}
+.streak-num{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:3.2rem;color:var(--gold2);line-height:1;display:block}
+.streak-num.pulse{animation:streakPop .65s ease}
+@keyframes streakPop{0%{transform:scale(1)}30%{transform:scale(1.35);color:#fff}65%{transform:scale(.93)}100%{transform:scale(1)}}
+.streak-lbl{font-size:.63rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dark-muted);display:block;margin-top:5px}
+.goal-widget{text-align:center;min-width:110px}
+.ring-wrap{position:relative;width:90px;height:90px;margin:0 auto 6px}
+.ring-svg{width:90px;height:90px}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:7}
+.ring-fill{fill:none;stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-val{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.3rem;line-height:1;color:var(--gold2)}
+.ring-sub{font-size:.58rem;color:var(--dark-muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-top:1px}
+.goal-lbl{font-size:.66rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--dark-muted)}
+.hero-bottom{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;position:relative;z-index:1}
+.hero-status{font-size:.88rem;color:var(--dark-muted)}
+.hero-status.completed{color:var(--success);font-weight:600}
+.goal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:.8rem;position:relative;z-index:1}
+.goal-row label{margin:0;text-transform:none;letter-spacing:0;font-size:.82rem;color:var(--dark-muted);font-weight:400}
+.goal-input{width:60px;text-align:center;padding:6px 8px;font-size:.85rem;background:rgba(255,255,255,.07);border-color:var(--dark-border);color:var(--dark-text)}
+.goal-row span{font-size:.8rem;color:var(--dark-muted)}
+
+/* PIPELINE */
+.pipeline-add{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:end;margin-bottom:2rem}
+@media(max-width:700px){.pipeline-add{grid-template-columns:1fr}}
+.stage-filter{display:flex;gap:0;margin-bottom:1.4rem;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.stage-tab{flex:1;padding:8px 4px;text-align:center;font-size:.68rem;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);background:var(--card);border:none;cursor:pointer;transition:all .2s;border-right:1px solid var(--border)}
+.stage-tab:last-child{border-right:none}
+.stage-tab.active{color:var(--gold-dark);background:var(--gold-dim)}
+.pipeline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem}
+.prospect-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1.4rem;transition:all .22s;animation:slideIn .3s ease}
+.prospect-card:hover{border-color:var(--gold-glow);transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold-glow)}
+.prospect-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1rem;margin-bottom:4px;color:var(--text)}
+.prospect-loc{font-size:.77rem;color:var(--muted);margin-bottom:10px}
+.stage-dots{display:flex;gap:5px;margin-bottom:8px}
+.dot{width:28px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);transition:background .3s}
+.stage-lbl{font-size:.68rem;font-weight:600;letter-spacing:.7px;text-transform:uppercase;margin-bottom:8px}
+.prospect-actions{display:flex;gap:5px;flex-wrap:wrap}
+.pipe-empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:.88rem}
+
+/* TRACKER */
+.tracker-grid{display:grid;grid-template-columns:360px 1fr;gap:1.5rem;align-items:start}
+@media(max-width:1200px){.b-2-3 .tracker-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.tracker-grid{grid-template-columns:1fr}}
+.star-row{display:flex;gap:5px;margin-top:4px}
+.star{font-size:1.6rem;cursor:pointer;transition:transform .15s;filter:grayscale(1) opacity(.25)}
+.star:hover,.star.on{filter:none;transform:scale(1.12)}
+.int-list{display:flex;flex-direction:column;gap:1.2rem}
+.int-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem 1.8rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;transition:all .2s;animation:slideIn .3s ease}
+.int-card:hover{border-color:var(--gold-glow);transform:translateX(4px);box-shadow:0 0 0 1px var(--gold-glow)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.int-name{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1rem;margin-bottom:4px;color:var(--text)}
+.int-meta{font-size:.77rem;color:var(--muted);display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.int-stars{font-size:.85rem;margin-top:2px}
+.int-notes{font-size:.81rem;color:var(--muted);font-style:italic;margin-top:4px}
+.empty-st{text-align:center;padding:2.5rem;color:var(--muted)}
+.ei{font-size:2.8rem;display:block;margin-bottom:10px}
+
+/* STATS */
+.stats-top{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-bottom:1.8rem}
+@media(max-width:800px){.stats-top{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.stats-top{grid-template-columns:1fr}}
+.ring-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:center;transition:all .22s}
+.ring-stat:hover{border-color:var(--gold-glow);transform:translateY(-2px);box-shadow:0 0 0 1px var(--gold-glow)}
+.ring-stat .ring-wrap{width:110px;height:110px;margin:0 auto 8px}
+.ring-stat .ring-svg{width:110px;height:110px}
+.ring-stat .ring-bg{stroke:rgba(255,255,255,.09)}
+.ring-stat .ring-val{font-size:1.65rem;color:var(--gold2)}
+.stat-lbl{font-size:.68rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.stats-bottom{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:700px){.stats-bottom{grid-template-columns:1fr}}
+/* Stats inside bento — always 2×2 with smaller rings */
+.b-2-3 #s-stats .stats-top{grid-template-columns:repeat(2,1fr)}
+.b-2-3 #s-stats .ring-stat{padding:1.4rem}
+.b-2-3 #s-stats .ring-stat .ring-wrap{width:80px;height:80px}
+.b-2-3 #s-stats .ring-stat .ring-svg{width:80px;height:80px}
+.b-2-3 #s-stats .ring-stat .ring-val{font-size:1.25rem}
+.b-2-3 #s-stats .stats-bottom{grid-template-columns:1fr}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem}
+.chart-title{font-family:'DM Sans',sans-serif;font-weight:600;font-size:.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:1.2rem}
+.week-chart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.wbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.wbar-inner{flex:1;width:100%;display:flex;align-items:flex-end}
+.wbar-fill{width:100%;background:linear-gradient(180deg,var(--gold),var(--gold-dark));border-radius:4px 4px 0 0;transition:height .9s ease;min-height:2px}
+.wbar-day{font-size:.62rem;color:var(--muted);font-weight:500;text-align:center}
+.pl-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.pl-lbl{font-size:.76rem;color:var(--muted);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-track{flex:1;height:8px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden}
+.pl-fill{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:5px;transition:width .9s ease}
+.pl-cnt{font-size:.78rem;font-weight:600;color:var(--gold);width:18px;text-align:right}
+
+/* QUOTES — dark forest section */
+.quote-card{border-radius:20px;padding:4rem 3.5rem 3rem;text-align:center;position:relative;overflow:hidden}
+.quote-card.glass::before{content:'';position:absolute;top:-80px;right:-60px;width:400px;height:400px;background:radial-gradient(circle,rgba(22,163,74,.12),transparent 60%);pointer-events:none}
+.q-deco{position:absolute;top:-30px;left:14px;font-size:13rem;font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;color:rgba(217,94,43,.06);line-height:1;pointer-events:none;user-select:none}
+.q-text{font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(1.1rem,2.5vw,1.55rem);line-height:1.6;margin-bottom:1rem;position:relative;z-index:1;transition:opacity .35s;color:var(--dark-text)}
+.q-author{font-size:.75rem;color:var(--gold2);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;position:relative;z-index:1}
+.q-actions{display:flex;justify-content:center;gap:12px;margin-top:1.8rem;flex-wrap:wrap;position:relative;z-index:1}
+.q-prog{width:100%;height:2px;background:rgba(255,255,255,.07);border-radius:2px;margin-top:1.8rem;overflow:hidden}
+.q-bar{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:2px;animation:shrinkBar 30s linear infinite}
+@keyframes shrinkBar{from{width:100%}to{width:0%}}
+.favs-list{display:flex;flex-direction:column;gap:8px;margin-top:1rem}
+.fav-item{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:.83rem;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;color:var(--text)}
+.fav-by{color:var(--gold);font-size:.72rem;display:block;margin-top:2px;font-weight:600}
+.q-fade{animation:qOut .35s ease forwards}
+.q-appear{animation:qIn .35s ease forwards}
+@keyframes qOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes qIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* CHECKER */
+.checker-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+@media(max-width:1200px){.b-2-3 .checker-layout{grid-template-columns:1fr}}
+@media(max-width:800px){.checker-layout{grid-template-columns:1fr}}
+.bio-meta{font-size:.8rem;color:var(--muted);margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+.bio-meta .ok{color:var(--success)}.bio-meta .wc{color:var(--warn)}.bio-meta .bc{color:var(--danger)}
+.score-ring-wrap{width:130px;height:130px;position:relative;margin:0 auto 1rem}
+.score-ring-svg{width:130px;height:130px}
+.score-ring-bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:9}
+.score-ring-fill{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .8s ease,stroke .4s}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:2.6rem;line-height:1}
+.score-of{font-size:.65rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:1px}
+.score-grade{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.05rem;text-align:center;margin-bottom:1.1rem}
+.fb-list{display:flex;flex-direction:column;gap:7px}
+.fb-item{padding:9px 13px;border-radius:9px;font-size:.83rem;line-height:1.55}
+.fb-item.good{background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.2);color:#15803d}
+.fb-item.warn{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.2);color:#b45309}
+.fb-item.bad{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2);color:var(--danger)}
+.sug-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem;font-size:.82rem;line-height:1.65;color:var(--muted)}
+.sug-box strong{color:var(--gold);display:block;margin-bottom:8px;font-size:.73rem;text-transform:uppercase;letter-spacing:.8px}
+.checker-ph{display:flex;align-items:center;justify-content:center;text-align:center;min-height:220px}
+
+/* STARTERS */
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.cat-tab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.77rem;font-weight:500;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.cat-tab.active{background:var(--gold-dim);border-color:var(--gold-glow);color:var(--gold-dark)}
+.starters-grid{display:flex;flex-direction:column;gap:8px}
+.starter-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:all .2s;cursor:pointer}
+.starter-item:hover{border-color:var(--gold-glow);background:var(--gold-dim);box-shadow:0 0 0 1px var(--gold-glow)}
+.starter-text{font-size:.88rem;line-height:1.6;flex:1;color:var(--text)}
+.copy-btn{flex-shrink:0;padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{color:var(--gold-dark);border-color:var(--gold-glow)}
+.copy-btn.copied{color:var(--success);border-color:rgba(22,163,74,.3)}
+
+/* PHOTO */
+.photo-layout{display:grid;grid-template-columns:1fr 200px;gap:1.2rem;align-items:start}
+@media(max-width:700px){.photo-layout{grid-template-columns:1fr}}
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.checklist{grid-template-columns:1fr}}
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;user-select:none}
+.check-item:hover{border-color:var(--gold-glow)}
+.check-item.done{border-color:rgba(22,163,74,.3);background:rgba(22,163,74,.05)}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;transition:all .2s}
+.check-item.done .check-box{background:var(--success);border-color:var(--success)}
+.check-text{font-size:.87rem;line-height:1.45;color:var(--text)}
+.check-item.done .check-text{color:var(--muted);text-decoration:line-through}
+.nb-card{background:var(--dark);border:1.5px solid var(--dark-border);border-radius:var(--radius);padding:1.6rem;text-align:center}
+.nb-icon{font-size:3rem;display:block;margin-bottom:10px}
+.nb-card h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.1rem;margin-bottom:8px;color:var(--dark-text)}
+.nb-card p{font-size:.77rem;color:var(--dark-muted);margin-bottom:1.2rem;line-height:1.6}
+
+/* TIPS */
+.tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+@media(max-width:700px){.tips-grid{grid-template-columns:1fr}}
+.tip-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2.2rem;transition:all .22s;position:relative;overflow:hidden}
+.tip-card::before{content:attr(data-n);position:absolute;top:-14px;right:8px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:6rem;color:rgba(217,94,43,.05);line-height:1;pointer-events:none;user-select:none}
+.tip-card:hover{border-color:var(--gold-glow);transform:translateY(-3px);box-shadow:0 0 0 1px var(--gold-glow),var(--shadow)}
+.tip-cat{font-size:.65rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:block}
+.tip-text{font-size:.87rem;line-height:1.65;color:var(--text)}
+
+/* FOOTER */
+footer{text-align:center;padding:2.5rem;color:var(--muted);font-size:.78rem;border-top:1px solid var(--border2);position:relative;z-index:1}
+
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+@media(max-width:600px){main{padding:2rem 1.2rem}.hero-card{padding:2rem}}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);border:1px solid var(--dark-border);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:500;color:var(--dark-text);z-index:5000;animation:toastIn .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* AI PHOTO STUDIO */
+.studio-card{display:flex;flex-direction:column;gap:1.4rem}
+.studio-label{font-weight:600;font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:7px}
+.studio-hint{font-size:.73rem;color:var(--muted);margin-top:5px}
+.studio-divider{height:1px;background:var(--border)}
+.step-label{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:.95rem;color:var(--text);margin-bottom:11px}
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:2rem;text-align:center;cursor:pointer;transition:all .22s;background:var(--card2)}
+.upload-zone:hover{border-color:var(--gold);background:var(--gold-dim)}
+.upload-zone.has-photo{padding:8px;border-style:solid;border-color:var(--gold-glow)}
+.upload-zone .uz-icon{font-size:2.2rem;margin-bottom:6px}
+.upload-zone p{font-size:.82rem;color:var(--muted);margin-top:4px}
+.pose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pose-card{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:13px 10px;cursor:pointer;transition:all .18s;text-align:center}
+.pose-card:hover{border-color:var(--gold-glow);background:var(--gold-dim)}
+.pose-card.selected{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 1px var(--gold)}
+.pose-icon{font-size:1.75rem;margin-bottom:5px}
+.pose-name{font-weight:600;font-size:.78rem;color:var(--text)}
+.pose-desc{font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.studio-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .75s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.result-wrap{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);aspect-ratio:4/5;background:var(--card2)}
+.result-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.result-wrap .dl-btn{position:absolute;bottom:8px;right:8px;background:rgba(11,26,14,.6);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:.72rem;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:4px;transition:background .15s}
+.result-wrap .dl-btn:hover{background:var(--gold);color:#fff}
+.studio-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);border:1px solid var(--dark-border);color:var(--dark-text);padding:10px 20px;border-radius:8px;font-size:.84rem;z-index:9999;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.studio-toast.show{opacity:1}
+.studio-toast.warn{border-color:var(--warn);color:var(--warn)}
+.studio-toast.err{border-color:var(--danger);color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="grid-overlay"></div>
+<canvas id="confetti-canvas"></canvas>
+<header>
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-icon">🔥</div>
+      <div><div class="logo-word">GF<span>Getter</span></div><div class="logo-tag">Your Personal Dating Coach</div></div>
+    </div>
+    <div class="hdr-right" style="display:flex;align-items:center;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+    </div>
+  </div>
+</header>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="sidebar-label">Dashboard</div>
+  <a href="#s-hero"><span class="si">🔥</span> Today</a>
+  <div class="sidebar-label">Outreach</div>
+  <a href="#s-pipe"><span class="si">🎯</span> Pipeline</a>
+  <a href="#s-log"><span class="si">💬</span> Interactions</a>
+  <a href="#s-stats"><span class="si">📊</span> Stats</a>
+  <div class="sidebar-label">Level Up</div>
+  <a href="#s-quotes"><span class="si">💡</span> Mindset</a>
+  <a href="#s-check"><span class="si">🔍</span> Profile Check</a>
+  <a href="#s-start"><span class="si">🗣️</span> Openers</a>
+  <a href="#s-ai"><span class="si">🍌</span> AI Studio</a>
+  <a href="#s-tips"><span class="si">✨</span> Daily Tips</a>
+  <div class="sidebar-foot">
+    <button class="btn btn-ghost btn-sm" style="width:100%" onclick="exportData()">⬇ Export Data</button>
+  </div>
+</aside>
+<main>
+
+<!-- HERO -->
+<section id="s-hero">
+  <div class="hero-card">
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="hero-date" id="today-date"></div>
+        <div class="hero-challenge">Today's Mission:<br><span id="daily-challenge"></span></div>
+      </div>
+      <div class="hero-right">
+        <div class="goal-widget">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="goal-ring" cx="50" cy="50" r="40" stroke="var(--gold)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
+            <div class="ring-center"><span class="ring-val" id="goal-val">0</span><span class="ring-sub">/ <span id="goal-target">5</span></span></div>
+          </div>
+          <div class="goal-lbl">Weekly Goal</div>
+        </div>
+        <div class="streak-widget">
+          <span class="streak-num" id="streak-count">0</span>
+          <span class="streak-lbl">🔥 Day Streak</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <button class="btn btn-gold" style="font-size:.95rem;padding:13px 26px" id="mark-btn" onclick="markDayComplete()">✅ Mark Day Complete</button>
+      <span class="hero-status" id="completion-status">Push yourself today. No excuses.</span>
+    </div>
+    <div class="goal-row">
+      <label for="goal-input">Weekly goal:</label>
+      <input type="number" id="goal-input" class="goal-input" min="1" max="50" value="5" onchange="saveGoal(this.value)"/>
+      <span style="font-size:.8rem;color:var(--muted)">interactions</span>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="s-pipe">
+  <div class="stitle">🎯 Prospect Pipeline</div>
+  <div class="card">
+    <div class="pipeline-add">
+      <div class="form-group" style="margin:0"><label>Name / Nickname</label><input type="text" id="pipe-name" placeholder="e.g. Barista Sofia"/></div>
+      <div class="form-group" style="margin:0">
+        <label>Where You See Her</label>
+        <select id="pipe-loc">
+          <option value="">Select...</option>
+          <option>☕ Coffee Shop</option><option>🏋️ Gym</option><option>📱 App</option>
+          <option>🍺 Bar / Club</option><option>🛒 Street</option><option>🎉 Event</option><option>💼 Work / School</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="addProspect()" style="align-self:flex-end">+ Add</button>
+    </div>
+    <div class="stage-filter" id="pipe-filter">
+      <button class="stage-tab active" onclick="filterPipe('all',this)">All</button>
+      <button class="stage-tab" onclick="filterPipe(0,this)">👁️ Spotted</button>
+      <button class="stage-tab" onclick="filterPipe(1,this)">🗣️ Approached</button>
+      <button class="stage-tab" onclick="filterPipe(2,this)">📱 Number</button>
+      <button class="stage-tab" onclick="filterPipe(3,this)">📅 Date Set</button>
+      <button class="stage-tab" onclick="filterPipe(4,this)">❤️ Dated</button>
+    </div>
+    <div class="pipeline-grid" id="pipeline-grid"><div class="pipe-empty">No prospects yet. Add someone above!</div></div>
+  </div>
+</section>
+
+<div class="bento-row b-2-3">
+<!-- LOG -->
+<section id="s-log">
+  <div class="stitle">💬 Interaction Log</div>
+  <div class="tracker-grid">
+    <div class="card">
+      <p style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem">Log New Interaction</p>
+      <div class="form-group"><label>Name / Nickname</label><input type="text" id="int-name" placeholder="e.g. Emma from the gym"/></div>
+      <div class="form-group"><label>Where You Met</label>
+        <select id="int-where">
+          <option value="">Select a place...</option>
+          <option>☕ Coffee Shop</option><option>📱 App (Tinder/Bumble)</option><option>🏋️ Gym</option>
+          <option>🍺 Bar / Club</option><option>🛒 Street / Public</option><option>🎉 Party / Event</option>
+          <option>💼 Work / School</option><option>📚 Bookstore</option><option>🌐 Social Media</option><option>✈️ Traveling</option>
+        </select>
+      </div>
+      <div class="form-group"><label>How Did It Go?</label>
+        <div class="star-row" id="star-row">
+          <span class="star" onclick="setStars(1)">⭐</span><span class="star" onclick="setStars(2)">⭐</span>
+          <span class="star" onclick="setStars(3)">⭐</span><span class="star" onclick="setStars(4)">⭐</span><span class="star" onclick="setStars(5)">⭐</span>
+        </div>
+      </div>
+      <div class="form-group"><label>Outcome</label>
+        <select id="int-outcome">
+          <option value="">Select outcome...</option>
+          <option>Just talked</option><option>Got her number 📱</option><option>Set up a date 📅</option><option>She wasn't interested</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="int-notes" rows="3" placeholder="What happened? What could you improve?"></textarea></div>
+      <button class="btn btn-gold" style="width:100%" onclick="addInteraction()">+ Log Interaction</button>
+    </div>
+    <div id="int-list"><div class="empty-st"><span class="ei">💭</span><p>No interactions logged yet.<br>Get out there and start a conversation!</p></div></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="s-stats">
+  <div class="stitle">📊 Your Stats</div>
+  <div class="stats-top">
+    <div class="ring-stat">
+      <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-week" cx="50" cy="50" r="40" stroke="var(--gold)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
+      <div class="ring-center"><span class="ring-val" id="stat-week">0</span><span class="ring-sub">/ <span id="wk-disp">5</span></span></div></div>
+      <span class="stat-lbl">This Week</span>
+    </div>
+    <div class="ring-stat">
+      <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-total" cx="50" cy="50" r="40" stroke="var(--info)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
+      <div class="ring-center"><span class="ring-val" id="stat-total">0</span><span class="ring-sub">total</span></div></div>
+      <span class="stat-lbl">All Time</span>
+    </div>
+    <div class="ring-stat">
+      <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-avg" cx="50" cy="50" r="40" stroke="var(--gold2)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
+      <div class="ring-center"><span class="ring-val" id="stat-avg">—</span><span class="ring-sub">/ 5 ⭐</span></div></div>
+      <span class="stat-lbl">Avg Rating</span>
+    </div>
+    <div class="ring-stat">
+      <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-win" cx="50" cy="50" r="40" stroke="var(--success)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
+      <div class="ring-center"><span class="ring-val" id="stat-win">0%</span><span class="ring-sub">win rate</span></div></div>
+      <span class="stat-lbl">Win Rate ★4+</span>
+    </div>
+  </div>
+  <div class="stats-bottom">
+    <div class="chart-card"><div class="chart-title">📅 Last 7 Days</div><div class="week-chart" id="week-chart"></div></div>
+    <div class="chart-card"><div class="chart-title">📍 Meeting Places</div><div id="places-chart"><p style="color:var(--muted);font-size:.84rem">Log interactions to see breakdown.</p></div></div>
+  </div>
+</section>
+</div><!-- /bento-row log+stats -->
+
+<div class="bento-row b-2-3">
+<!-- QUOTES -->
+<section id="s-quotes">
+  <div class="stitle">💡 Mindset Fuel</div>
+  <div class="quote-card glass">
+    <div class="q-deco">"</div>
+    <div class="q-text" id="q-text">Loading your fuel...</div>
+    <div class="q-author" id="q-author">— GFGetter</div>
+    <div class="q-actions">
+      <button class="btn btn-gold" onclick="nextQuote()">⚡ Next Quote</button>
+      <button class="btn btn-outline" id="fav-btn" onclick="favoriteQuote()">🤍 Favorite</button>
+    </div>
+    <div class="q-prog"><div class="q-bar" id="q-bar"></div></div>
+  </div>
+  <div id="favs-section" style="display:none;margin-top:1.5rem">
+    <div class="stitle" style="font-size:.95rem">⭐ Saved Favorites</div>
+    <div class="favs-list" id="favs-list"></div>
+  </div>
+</section>
+
+<!-- PROFILE CHECKER -->
+<section id="s-check">
+  <div class="stitle">🔍 Dating Profile Checker</div>
+  <div class="checker-layout">
+    <div class="card">
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:1rem;line-height:1.7">Paste your Tinder, Bumble, or Hinge bio for a detailed score with specific suggestions.</p>
+      <div class="form-group">
+        <label>Your Bio</label>
+        <textarea id="bio-input" rows="10" placeholder="Paste your dating app bio here..." oninput="bioMeta(this)"></textarea>
+        <div class="bio-meta" id="bio-meta"></div>
+      </div>
+      <button class="btn btn-gold" style="width:100%" onclick="checkProfile()">🔍 Analyze My Profile</button>
+    </div>
+    <div>
+      <div id="checker-result" class="card" style="display:none">
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" viewBox="0 0 100 100"><circle class="score-ring-bg" cx="50" cy="50" r="42"/><circle class="score-ring-fill" id="score-ring" cx="50" cy="50" r="42" style="stroke-dasharray:264;stroke-dashoffset:264;stroke:var(--gold)"/></svg>
+          <div class="score-center"><span class="score-num" id="score-num">0</span><span class="score-of">/ 100</span></div>
+        </div>
+        <div class="score-grade" id="score-grade"></div>
+        <div class="fb-list" id="fb-list"></div>
+        <div class="sug-box" id="sug-box" style="display:none"><strong>💡 Specific Suggestions</strong><div id="sug-content"></div></div>
+      </div>
+      <div id="checker-ph" class="card checker-ph"><div><div style="font-size:3rem;margin-bottom:12px">📝</div><p style="color:var(--muted);font-size:.88rem;line-height:1.65">Your score will<br>appear here</p></div></div>
+    </div>
+  </div>
+</section>
+</div><!-- /bento-row quotes+checker -->
+
+<!-- STARTERS -->
+<section id="s-start">
+  <div class="stitle">🗣️ Conversation Starters</div>
+  <div class="card">
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:1.2rem">Click any opener to copy it instantly. Adapt to the moment — never use word for word.</p>
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="starters-grid" id="starters-grid"></div>
+  </div>
+</section>
+
+<!-- AI PHOTO STUDIO -->
+<section id="s-ai">
+  <div class="stitle">🍌 AI Photo Studio</div>
+  <div class="card studio-card">
+
+    <div>
+      <label class="studio-label">OpenRouter API Key</label>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="or-api-key" placeholder="sk-or-v1-…" style="flex:1"/>
+        <button class="btn btn-ghost" onclick="saveApiKey()">Save</button>
+      </div>
+      <p class="studio-hint">Stored locally — never sent anywhere except OpenRouter.</p>
+    </div>
+
+    <div class="studio-divider"></div>
+
+    <div>
+      <div class="step-label">① Upload your base photo</div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('photo-input').click()">
+        <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)"/>
+        <div id="upload-placeholder">
+          <div class="uz-icon">📷</div>
+          <p style="font-weight:600;color:var(--text)">Click to upload a photo of yourself</p>
+        </div>
+        <img id="uploaded-preview" style="display:none;max-width:100%;max-height:260px;border-radius:8px;margin:0 auto"/>
+      </div>
+    </div>
+
+    <div>
+      <div class="step-label">② Pick a pose / vibe</div>
+      <div class="pose-grid" id="pose-grid"></div>
+    </div>
+
+    <div>
+      <div class="step-label">③ Extra style notes <span style="color:var(--muted);font-weight:400">(optional)</span></div>
+      <textarea id="style-notes" rows="2" placeholder="e.g. navy blazer, golden hour lighting, smiling…"></textarea>
+    </div>
+
+    <button class="btn btn-gold" style="width:100%;font-size:1rem;padding:14px" id="generate-btn" onclick="generatePhoto()">
+      🍌 Generate with Nano Banana 2
+    </button>
+
+    <div id="gen-status" style="display:none;text-align:center;padding:1rem 0">
+      <div class="studio-spinner"></div>
+      <p id="gen-status-text" style="color:var(--muted);margin-top:14px;font-size:.88rem"></p>
+    </div>
+
+    <div id="gen-results" style="display:none">
+      <div class="studio-divider"></div>
+      <div class="step-label" style="margin-top:1rem">Generated Photos</div>
+      <div class="results-grid" id="results-grid"></div>
+    </div>
+
+    <div class="studio-divider"></div>
+    <div class="step-label">📸 Photo Checklist</div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">Check each tip off as you nail it. Progress saves automatically.</p>
+    <div class="checklist" id="photo-checklist"></div>
+
+  </div>
+</section>
+
+<!-- DAILY TIPS -->
+<section id="s-tips">
+  <div class="stitle">🎯 Daily Tips</div>
+  <div class="tips-grid" id="tips-grid"></div>
+</section>
+
+</main>
+</div><!-- /app-shell -->
+<footer><p>GFGetter &mdash; Built for champions. You've got this. 💪 &nbsp;|&nbsp; All data stored locally on your device.</p></footer>
+
+<script>
+const QUOTES=[
+  {text:"Confidence is not 'They will like me.' It's 'I'll be fine if they don't.'",author:"Unknown"},
+  {text:"The cave you fear to enter holds the treasure you seek.",author:"Joseph Campbell"},
+  {text:"You miss 100% of the shots you don't take.",author:"Wayne Gretzky"},
+  {text:"Every rejection is redirection. Every no brings you closer to a yes.",author:"GFGetter"},
+  {text:"Action is the antidote to despair.",author:"Joan Baez"},
+  {text:"A man who won't make his intentions clear won't get what he wants.",author:"GFGetter"},
+  {text:"Do the thing you fear most and the death of fear is certain.",author:"Mark Twain"},
+  {text:"She can't say yes if you never ask.",author:"GFGetter"},
+  {text:"Stop waiting for the perfect moment. Take the moment and make it perfect.",author:"GFGetter"},
+  {text:"Your future self is counting on the courage you show today.",author:"GFGetter"},
+  {text:"Be so good they can't ignore you.",author:"Steve Martin"},
+  {text:"A ship in harbour is safe, but that is not what ships are for.",author:"John Shedd"},
+  {text:"Vulnerability is the birthplace of connection.",author:"Brené Brown"},
+  {text:"Fear is a reaction. Courage is a decision.",author:"Winston Churchill"},
+  {text:"He who is not courageous enough to take risks will accomplish nothing.",author:"Muhammad Ali"},
+  {text:"Stop overthinking. Walk up. Say hello. The rest is just details.",author:"GFGetter"},
+  {text:"Your vibe is your marketing. Work on yourself first.",author:"GFGetter"},
+  {text:"Approach within 3 seconds. Every second you wait, fear compounds.",author:"GFGetter"},
+  {text:"Don't wish it were easier. Wish you were better.",author:"Jim Rohn"},
+  {text:"The quality of your life is a direct reflection of your relationships.",author:"Tony Robbins"},
+  {text:"Go for it now. The future is promised to no one.",author:"Wayne Dyer"},
+  {text:"Rejection means you're trying. Silence means you're hiding.",author:"GFGetter"},
+  {text:"The only way to find the right person is to put yourself in front of people.",author:"GFGetter"},
+  {text:"Courage is grace under pressure.",author:"Ernest Hemingway"},
+  {text:"He who hesitates is lost — and still alone.",author:"GFGetter"},
+];
+const CHALLENGES=[
+  "Talk to 3 new women today","Smile and make eye contact with 5 strangers",
+  "Start one genuine conversation today","Ask for a number — yes, today",
+  "Give one sincere compliment to someone new","Go somewhere new where you might meet people",
+  "Update your dating profile with one better photo","Send a message to someone you've been putting off",
+  "Approach the first woman you find attractive today","Say yes to any social invitation today",
+  "Practice your opener on 2 different people today","Have a full 5-minute conversation with someone new",
+];
+const STARTERS={
+  "🏋️ Gym":[
+    "Hey quick question — do you know if they have resistance bands here somewhere?",
+    "You've been killing it in here. What does your routine look like?",
+    "I'm trying to switch up my training — any recommendations you swear by?",
+    "How long did it take you to get this consistent? I'm genuinely struggling.",
+    "Do you know if this gym has a sauna? I can never find anything here.",
+  ],
+  "☕ Coffee":[
+    "That looks way more interesting than what I ordered — what is it?",
+    "Do you know if the cold brew here is actually good, or just hyped?",
+    "You seem like a regular — what's worth getting?",
+    "I like your setup. What are you working on, if you don't mind?",
+    "This place has the strangest playlist. Does it bother you or is that just me?",
+  ],
+  "🛒 Street":[
+    "Hey, I know this is random — but I thought you were cute and didn't want to regret not saying hi.",
+    "Sorry to interrupt. I just had to say, you have a really great vibe.",
+    "This is going to sound out of nowhere, but you look like you have an interesting story.",
+    "Excuse me — random question, do you know any good spots around here?",
+    "I never do this, but I'd kick myself if I didn't at least say hello.",
+  ],
+  "🍺 Bar":[
+    "What's your go-to drink? I'm completely stuck deciding.",
+    "You and your friends look like you're having the most fun in here.",
+    "Weird question — what would you be doing tonight if you weren't here?",
+    "Hot take: this place's music is either great or terrible. Which side are you on?",
+    "Okay I need a second opinion — should I order another or call it a night?",
+  ],
+  "📱 App":[
+    "Your photo at [place] — is that actually [city]? I need the story.",
+    "Hot take from your bio: [specific thing]. Fight me.",
+    "Okay [interest] person — I need your best recommendation immediately.",
+    "You mentioned [hobby] — I've always wanted to try that. What's the learning curve?",
+    "Your profile actually made me laugh. That's rare. How'd you come up with [line]?",
+  ],
+};
+const TIPS_POOL=[
+  {cat:"Approaching",text:"Approach within 3 seconds. Every second you wait, fear grows louder and wins."},
+  {cat:"Approaching",text:"Open with an observation about your surroundings — genuine, low-pressure, impossible to script badly."},
+  {cat:"Approaching",text:"Smile before you open your mouth. Body language communicates before words do."},
+  {cat:"Approaching",text:"End conversations while they're still going great. Leave her wanting more."},
+  {cat:"Approaching",text:"Stop rehearsing lines. The goal of the opener is just to open. Anything genuine works."},
+  {cat:"Texting",text:"Text to set up dates, not to have endless conversations. Banter in person."},
+  {cat:"Texting",text:"Wait until you have something interesting to say. 'Hey' is the most forgettable opener."},
+  {cat:"Texting",text:"Match her energy and response pace. Instant replies every time signals no options."},
+  {cat:"Texting",text:"Use voice notes occasionally — intimate, personal, and make you stand out instantly."},
+  {cat:"Texting",text:"A great text ends with a hook — a question that's easy and fun to respond to."},
+  {cat:"First Dates",text:"Pick an activity date over dinner — less pressure, more fun, conversation flows."},
+  {cat:"First Dates",text:"Ask questions, but listen more than you talk. Curiosity is magnetic."},
+  {cat:"First Dates",text:"Be decisive. Suggest a plan. Women are attracted to men who lead with confidence."},
+  {cat:"First Dates",text:"Put your phone completely away. Your full presence is the biggest compliment you can give."},
+  {cat:"First Dates",text:"Keep first dates to 90 minutes. Leave while it's still great."},
+  {cat:"Confidence",text:"Work out consistently. Physical discipline builds mental resilience others can feel."},
+  {cat:"Confidence",text:"Stop seeking approval. Approval-seeking is the #1 attraction killer."},
+  {cat:"Confidence",text:"Have your own passions and goals that have nothing to do with women."},
+  {cat:"Confidence",text:"Accept rejection gracefully. It says nothing about your worth — only fit and timing."},
+  {cat:"Confidence",text:"Dress as if you respect yourself. Looking sharp genuinely changes how you carry yourself."},
+  {cat:"Mindset",text:"Treat every conversation as practice, not a pass/fail test. You can't lose."},
+  {cat:"Mindset",text:"Don't put her on a pedestal — real connection happens between equals."},
+  {cat:"Mindset",text:"Your social life is a skill, not a talent. Practice it daily and watch it compound."},
+  {cat:"Mindset",text:"Rejection means you're trying. Silence means you're hiding. Choose rejection."},
+  {cat:"Profile",text:"Your main photo should be a clear, well-lit solo shot where you're smiling warmly."},
+  {cat:"Profile",text:"Add a photo that shows you doing something you love — instant conversation starter."},
+  {cat:"Profile",text:"Keep your bio short, specific, and a little playful. Generic bios get generic results."},
+  {cat:"Profile",text:"Update your photos every 3–6 months. Fresh content keeps your profile relevant."},
+  {cat:"Self-Dev",text:"Learn to cook 3 impressive meals. Attractive, useful, and gives a reason to invite her over."},
+  {cat:"Self-Dev",text:"Read widely. Interesting men are interested men — in books, ideas, and the world."},
+  {cat:"Self-Dev",text:"Have plans and ambitions. Women are drawn to men who are going somewhere."},
+  {cat:"Self-Dev",text:"Work on your social circle. Women are attracted to men other people want to be around."},
+  {cat:"Self-Dev",text:"Get 8 hours of sleep. Your mood, confidence, and attractiveness are all sleep-dependent."},
+];
+const PHOTO_TIPS=[
+  "Use natural daylight — go outside or near a window for your primary photo",
+  "Have at least one crystal-clear solo shot where your full face is visible",
+  "Include a candid photo where you're laughing or in motion — authenticity beats posing",
+  "Add social proof — one group photo with friends shows you have a real life",
+  "Show your lifestyle: a hobby, travel, or activity photo tells your story instantly",
+  "Smile with teeth in at least one photo — one of the strongest attractors",
+  "Dress sharp in your main photo — put on your best outfit and commit",
+  "No sunglasses as your primary photo — she wants to see your eyes",
+  "No bathroom selfies — use a tripod, timer, or ask a friend",
+  "Use a clean or interesting background — avoid clutter and messy rooms",
+  "Include a photo that shows your physique naturally in context",
+  "A photo with a dog is almost always a conversation starter",
+];
+const STAGES=["Spotted","Approached","Got Number","Date Set","Dated"];
+const STAGE_ICONS=["👁️","🗣️","📱","📅","❤️"];
+const STAGE_COLS=["#8b949e","#58a6ff","#f5a623","#ffc04d","#3fb950"];
+
+let currentRating=0,currentQuoteIdx=0,quoteTimer=null,pipeFilter='all';
+let interactions=JSON.parse(localStorage.getItem('gfg_interactions')||'[]');
+let favorites   =JSON.parse(localStorage.getItem('gfg_favorites')   ||'[]');
+let photoChecks =JSON.parse(localStorage.getItem('gfg_photo_checks')||'[]');
+let pipeline    =JSON.parse(localStorage.getItem('gfg_pipeline')    ||'[]');
+let streak      =parseInt(localStorage.getItem('gfg_streak')        ||'0');
+let lastDone    =localStorage.getItem('gfg_last_done')              ||'';
+let weeklyGoal  =parseInt(localStorage.getItem('gfg_weekly_goal')   ||'5');
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initHeader();initStreak();initGoalInput();renderInteractions();updateStats();
+  initQuotes();renderPhotoChecklist();renderDailyTips();renderFavorites();renderPipeline();initStarters();
+  renderPoses();const savedKey=localStorage.getItem('gfg_or_key');if(savedKey)document.getElementById('or-api-key').value=savedKey;
+  initSidebarActiveState();
+});
+function initSidebarActiveState(){
+  const sidebarLinks=document.querySelectorAll('.sidebar a[href^="#"]');
+  const sections=Array.from(sidebarLinks).map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const setActive=()=>{
+    const scrollY=window.scrollY+120;
+    let active=sections[0];
+    for(const s of sections){if(s.offsetTop<=scrollY)active=s;}
+    sidebarLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+active.id));
+  };
+  window.addEventListener('scroll',setActive,{passive:true});
+  setActive();
+}
+
+function initHeader(){
+  const now=new Date();
+  document.getElementById('today-date').textContent=now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const seed=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  document.getElementById('daily-challenge').textContent=CHALLENGES[seed%CHALLENGES.length];
+}
+function initStreak(){
+  document.getElementById('streak-count').textContent=streak;
+  if(lastDone===new Date().toDateString()){
+    const btn=document.getElementById('mark-btn');btn.textContent='✅ Day Complete!';btn.disabled=true;
+    const st=document.getElementById('completion-status');st.textContent=`🔥 ${streak} day streak! You crushed it!`;st.className='hero-status completed';
+  }
+}
+function initGoalInput(){
+  document.getElementById('goal-input').value=weeklyGoal;
+  document.getElementById('goal-target').textContent=weeklyGoal;
+  document.getElementById('wk-disp').textContent=weeklyGoal;
+}
+function saveGoal(v){
+  weeklyGoal=Math.max(1,parseInt(v)||5);localStorage.setItem('gfg_weekly_goal',weeklyGoal);
+  document.getElementById('goal-target').textContent=weeklyGoal;document.getElementById('wk-disp').textContent=weeklyGoal;updateStats();
+}
+function markDayComplete(){
+  const today=new Date().toDateString();if(lastDone===today)return;
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  streak=(lastDone===yest.toDateString())?streak+1:1;lastDone=today;
+  localStorage.setItem('gfg_streak',streak);localStorage.setItem('gfg_last_done',lastDone);
+  const el=document.getElementById('streak-count');el.textContent=streak;
+  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),700);
+  const btn=document.getElementById('mark-btn');btn.textContent='✅ Day Complete!';btn.disabled=true;
+  const st=document.getElementById('completion-status');st.textContent=`🔥 ${streak} day streak! You're on fire!`;st.className='hero-status completed';
+  launchConfetti();
+}
+
+/* PIPELINE */
+function addProspect(){
+  const name=document.getElementById('pipe-name').value.trim();
+  const loc=document.getElementById('pipe-loc').value;
+  if(!name){showToast('Enter a name first.');return;}
+  pipeline.unshift({id:Date.now(),name,loc,stage:0,addedAt:new Date().toISOString()});
+  savePipeline();document.getElementById('pipe-name').value='';document.getElementById('pipe-loc').value='';
+}
+function advanceStage(id,dir){
+  const p=pipeline.find(x=>x.id===id);if(!p)return;
+  p.stage=Math.max(0,Math.min(4,p.stage+dir));savePipeline();
+}
+function deleteProspect(id){pipeline=pipeline.filter(x=>x.id!==id);savePipeline();}
+function filterPipe(val,btn){
+  pipeFilter=val;document.querySelectorAll('.stage-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderPipeline();
+}
+function savePipeline(){localStorage.setItem('gfg_pipeline',JSON.stringify(pipeline));renderPipeline();}
+function renderPipeline(){
+  const grid=document.getElementById('pipeline-grid');
+  const filtered=pipeFilter==='all'?pipeline:pipeline.filter(p=>p.stage===pipeFilter);
+  if(!filtered.length){grid.innerHTML=`<div class="pipe-empty">${pipeline.length?'No prospects at this stage.':'No prospects yet. Add someone above!'}</div>`;return;}
+  grid.innerHTML=filtered.map(p=>{
+    const col=STAGE_COLS[p.stage];
+    const dots=STAGES.map((_,i)=>{
+      const s=i<p.stage?`style="background:${STAGE_COLS[i]}"`:i===p.stage?`style="background:${col};box-shadow:0 0 8px ${col}80"`:'';
+      return `<div class="dot" ${s}></div>`;
+    }).join('');
+    const ds=new Date(p.addedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return `<div class="prospect-card">
+      <div class="prospect-name">${esc(p.name)}</div>
+      <div class="prospect-loc">${p.loc?esc(p.loc):'No location'} &middot; ${ds}</div>
+      <div class="stage-dots">${dots}</div>
+      <div class="stage-lbl" style="color:${col}">${STAGE_ICONS[p.stage]} ${STAGES[p.stage]}</div>
+      <div class="prospect-actions">
+        ${p.stage<4?`<button class="btn btn-gold btn-xs" onclick="advanceStage(${p.id},1)">→ Advance</button>`:''}
+        ${p.stage>0?`<button class="btn btn-ghost btn-xs" onclick="advanceStage(${p.id},-1)">← Back</button>`:''}
+        <button class="btn btn-danger btn-xs" onclick="deleteProspect(${p.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TRACKER */
+function setStars(v){currentRating=v;document.querySelectorAll('#star-row .star').forEach((s,i)=>s.classList.toggle('on',i<v));}
+function addInteraction(){
+  const name=document.getElementById('int-name').value.trim();
+  const where=document.getElementById('int-where').value;
+  if(!name){showToast('Enter a name first.');return;}
+  if(!where){showToast('Select where you met her.');return;}
+  interactions.unshift({id:Date.now(),name,where,rating:currentRating||3,
+    outcome:document.getElementById('int-outcome').value,
+    notes:document.getElementById('int-notes').value.trim(),ts:new Date().toISOString()});
+  localStorage.setItem('gfg_interactions',JSON.stringify(interactions));
+  document.getElementById('int-name').value='';document.getElementById('int-where').value='';
+  document.getElementById('int-outcome').value='';document.getElementById('int-notes').value='';
+  setStars(0);currentRating=0;renderInteractions();updateStats();showToast('✅ Interaction logged!');
+}
+function deleteInteraction(id){interactions=interactions.filter(i=>i.id!==id);localStorage.setItem('gfg_interactions',JSON.stringify(interactions));renderInteractions();updateStats();}
+function renderInteractions(){
+  const el=document.getElementById('int-list');
+  if(!interactions.length){el.className='';el.innerHTML='<div class="empty-st"><span class="ei">💭</span><p>No interactions logged yet.<br>Get out there and start a conversation!</p></div>';return;}
+  el.className='int-list';
+  el.innerHTML=interactions.map(i=>{
+    const d=new Date(i.ts);
+    const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const stars='⭐'.repeat(i.rating)+'☆'.repeat(5-i.rating);
+    return `<div class="int-card">
+      <div style="flex:1">
+        <div class="int-name">${esc(i.name)}</div>
+        <div class="int-meta"><span class="badge">${esc(i.where)}</span>${i.outcome?`<span class="badge" style="background:rgba(88,166,255,.1);color:var(--info);border-color:rgba(88,166,255,.2)">${esc(i.outcome)}</span>`:''}<span>${ds}</span></div>
+        <div class="int-stars">${stars}</div>
+        ${i.notes?`<div class="int-notes">${esc(i.notes)}</div>`:''}
+      </div>
+      <button class="btn btn-danger btn-xs" onclick="deleteInteraction(${i.id})">🗑</button>
+    </div>`;
+  }).join('');
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+/* STATS */
+function updateStats(){
+  const now=new Date();const weekAgo=new Date(now-7*86400000);
+  const wk=interactions.filter(i=>new Date(i.ts)>weekAgo).length;
+  const tot=interactions.length;
+  const wins=interactions.filter(i=>i.rating>=4).length;
+  const avg=tot?(interactions.reduce((s,i)=>s+(i.rating||0),0)/tot).toFixed(1):'—';
+  const winRate=tot?Math.round((wins/tot)*100):0;
+  document.getElementById('stat-week').textContent=wk;document.getElementById('stat-total').textContent=tot;
+  document.getElementById('stat-avg').textContent=avg;document.getElementById('stat-win').textContent=winRate+'%';
+  document.getElementById('goal-val').textContent=wk;
+  const gPct=Math.min(100,(wk/weeklyGoal)*100);
+  setRing('goal-ring',40,gPct);setRing('ring-week',40,gPct);
+  setRing('ring-total',40,Math.min(100,(tot/50)*100));
+  setRing('ring-avg',40,avg!=='—'?(parseFloat(avg)/5)*100:0);
+  setRing('ring-win',40,winRate);
+  renderWeekChart();renderPlacesChart();
+}
+function setRing(id,r,pct){
+  const el=document.getElementById(id);if(!el)return;
+  const circ=2*Math.PI*r;setTimeout(()=>el.style.strokeDashoffset=circ*(1-Math.min(pct,100)/100),120);
+}
+function renderWeekChart(){
+  const el=document.getElementById('week-chart');
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const counts=Array(7).fill(0);const now=new Date();
+  interactions.forEach(i=>{const diff=Math.floor((now-new Date(i.ts))/86400000);if(diff<7){const idx=(now.getDay()-diff+7)%7;counts[idx]++;}});
+  const max=Math.max(...counts,1);const today=now.getDay();
+  const ordered=[];for(let i=6;i>=0;i--)ordered.unshift({day:days[(today-i+7)%7],count:counts[(today-i+7)%7]});
+  el.innerHTML=ordered.map(o=>`<div class="wbar"><div class="wbar-inner"><div class="wbar-fill" style="height:${Math.max(4,(o.count/max)*100)}%"></div></div><div class="wbar-day">${o.day}</div></div>`).join('');
+}
+function renderPlacesChart(){
+  const el=document.getElementById('places-chart');
+  if(!interactions.length){el.innerHTML='<p style="color:var(--muted);font-size:.84rem">Log interactions to see breakdown.</p>';return;}
+  const counts={};
+  interactions.forEach(i=>{const p=i.where.replace(/^\S+\s/,'');counts[p]=(counts[p]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const max=sorted[0][1];
+  el.innerHTML=sorted.map(([p,c])=>`<div class="pl-row"><div class="pl-lbl" title="${p}">${p}</div><div class="pl-track"><div class="pl-fill" style="width:${(c/max)*100}%"></div></div><div class="pl-cnt">${c}</div></div>`).join('');
+}
+
+/* QUOTES */
+function initQuotes(){currentQuoteIdx=Math.floor(Math.random()*QUOTES.length);showQuote();startQTimer();}
+function showQuote(){const q=QUOTES[currentQuoteIdx];document.getElementById('q-text').textContent=`"${q.text}"`;document.getElementById('q-author').textContent=`— ${q.author}`;updateFavBtn();}
+function nextQuote(){
+  const el=document.getElementById('q-text');el.classList.add('q-fade');
+  setTimeout(()=>{currentQuoteIdx=(currentQuoteIdx+1)%QUOTES.length;showQuote();el.classList.remove('q-fade');el.classList.add('q-appear');setTimeout(()=>el.classList.remove('q-appear'),380);resetQTimer();},350);
+}
+function startQTimer(){clearInterval(quoteTimer);quoteTimer=setInterval(nextQuote,30000);}
+function resetQTimer(){const bar=document.getElementById('q-bar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';startQTimer();}
+function favoriteQuote(){
+  const q=QUOTES[currentQuoteIdx];const idx=favorites.findIndex(f=>f.text===q.text);
+  if(idx===-1)favorites.push(q);else favorites.splice(idx,1);
+  localStorage.setItem('gfg_favorites',JSON.stringify(favorites));updateFavBtn();renderFavorites();
+}
+function updateFavBtn(){document.getElementById('fav-btn').textContent=favorites.some(f=>f.text===QUOTES[currentQuoteIdx].text)?'❤️ Saved':'🤍 Favorite';}
+function renderFavorites(){
+  const sec=document.getElementById('favs-section');const list=document.getElementById('favs-list');
+  if(!favorites.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML=favorites.map((f,i)=>`<div class="fav-item"><div><span>${esc(f.text)}</span><span class="fav-by">— ${esc(f.author)}</span></div><button class="btn btn-ghost btn-xs" onclick="removeFav(${i})">✕</button></div>`).join('');
+}
+function removeFav(i){favorites.splice(i,1);localStorage.setItem('gfg_favorites',JSON.stringify(favorites));renderFavorites();updateFavBtn();}
+
+/* PROFILE CHECKER */
+function bioMeta(ta){
+  const w=ta.value.trim().split(/\s+/).filter(Boolean).length;const el=document.getElementById('bio-meta');
+  if(!ta.value.trim()){el.innerHTML='';return;}
+  let cls='ok',msg='Perfect length';
+  if(w<80){cls='bc';msg='Too short'}else if(w<150){cls='wc';msg='A bit short'}else if(w>300){cls='wc';msg='A bit long'}
+  el.innerHTML=`<span>${w} words</span><span class="${cls}">${msg}</span>`;
+}
+function checkProfile(){
+  const bio=document.getElementById('bio-input').value.trim();if(!bio){showToast('Paste your bio first!');return;}
+  const lower=bio.toLowerCase();const wc=bio.split(/\s+/).filter(Boolean).length;
+  let score=0;const fb=[];const sugs=[];
+
+  // 1. Length (0-18)
+  if(wc>=150&&wc<=300){score+=18;fb.push({t:'good',m:`Perfect length — ${wc} words is the sweet spot.`});}
+  else if(wc>=80){score+=11;const dir=wc<150?'short':'long';fb.push({t:'warn',m:`Bio is a bit ${dir} (${wc} words). Aim for 150–300.`});sugs.push(wc<150?'Add a paragraph about what you do for fun or what you value in a person.':'Cut one section — keep only your sharpest lines.');}
+  else{score+=3;fb.push({t:'bad',m:`Very short bio (${wc} words). Give her something real to connect with.`});sugs.push('Write at least 3 sentences: who you are, what you love, and one specific fun detail.');}
+
+  // 2. Action words (0-18)
+  const acts=['love','enjoy','explore','travel','build','create','adventure','passionate','pursuing','running','hiking','cooking','learning','making','living','working','playing','training','obsessed','driven'];
+  const fA=acts.filter(w=>lower.includes(w));
+  if(fA.length>=4){score+=18;fb.push({t:'good',m:'Great active language — you sound dynamic and engaged with life.'});}
+  else if(fA.length>=2){score+=11;fb.push({t:'warn',m:'Add more action words — love, explore, build, create. Sound like you\'re actually living.'});sugs.push('Replace passive statements with active ones. "I\'m into travel" → "I explore somewhere new every few months."');}
+  else{score+=3;fb.push({t:'bad',m:'Bio reads too passively. Use action verbs — "I\'m building X", "I live for Y."'});sugs.push('Rewrite your first sentence to start with an action verb. "I spend my weekends..." is more interesting than "I like..."');}
+
+  // 3. Humor (0-14)
+  const humor=['laugh','funny','humor','humour','joke','wit','witty','sarcasm','sarcastic'];
+  const hasH=humor.some(w=>lower.includes(w))||(bio.match(/!/g)||[]).length>=2;
+  if(hasH){score+=14;fb.push({t:'good',m:'Humor detected — making her smile is a huge advantage.'});}
+  else{score+=4;fb.push({t:'warn',m:'No humor found. Add a playful line — it humanizes you instantly.'});sugs.push('Add one funny line. Format: "[Serious statement]… [Subverted punchline]." e.g. "I cook really well. At least that\'s what I tell myself."');}
+
+  // 4. Interests (0-22)
+  const hobs=['hiking','cooking','reading','music','sport','gym','coffee','travel','photography','film','movie','book','art','dance','yoga','climbing','cycling','running','surfing','skiing','food','wine','podcast','tech','dog','cat','guitar','piano','startup','chess'];
+  const fH=hobs.filter(w=>lower.includes(w));
+  if(fH.length>=4){score+=22;fb.push({t:'good',m:`Rich with interests (${fH.slice(0,4).join(', ')}…). Lots of conversation starters.`});}
+  else if(fH.length>=2){score+=14;fb.push({t:'warn',m:'Mention more specific hobbies — the more specific, the more someone can connect with you.'});sugs.push('Instead of "I like music" → name the genre or artist. Instead of "I travel" → name a specific place you loved.');}
+  else{score+=3;fb.push({t:'bad',m:'"Jazz vinyl collector" beats "I like music" every time. Be specific.'});sugs.push('List 3 things you genuinely love. Make one unusual and specific — it\'s your conversation hook.');}
+
+  // 5. CTA (0-14)
+  const ctas=['ask me','dm me','tell me','let me know','message me','reach out','say hi','first round','first coffee'];
+  const hasCTA=ctas.some(w=>lower.includes(w))||bio.trimEnd().endsWith('?');
+  if(hasCTA){score+=14;fb.push({t:'good',m:'Good call-to-action — you make it easy for her to reach out.'});}
+  else{score+=5;fb.push({t:'warn',m:'No CTA. End with a question or invitation — it dramatically increases messages.'});sugs.push('End with: "Ask me about [thing]" or "First round\'s on me if you can beat my [hobby] recommendation."');}
+
+  // 6. No desperation (0-14)
+  const desp=['lonely','just looking','please','desperate','no one','forever alone','struggling',"can't find",'no luck'];
+  const fD=desp.filter(w=>lower.includes(w));
+  if(!fD.length){score+=14;fb.push({t:'good',m:'No desperation language — you sound confident and self-sufficient.'});}
+  else{score+=Math.max(0,14-fD.length*6);fb.push({t:'bad',m:`Desperation language found: "${fD.join('", "')}" — delete these immediately.`});sugs.push('Your bio should read like someone sharing themselves, not someone seeking rescue. Remove any phrase implying you need validation.');}
+
+  score=Math.min(100,score);
+  document.getElementById('checker-ph').style.display='none';
+  const res=document.getElementById('checker-result');res.style.display='block';
+  const ring=document.getElementById('score-ring');const num=document.getElementById('score-num');const grade=document.getElementById('score-grade');
+  num.textContent=score;setTimeout(()=>ring.style.strokeDashoffset=264*(1-score/100),120);
+  let col,gt;
+  if(score>=80){col='var(--success)';gt='🏆 Excellent Profile!';}
+  else if(score>=60){col='var(--gold)';gt='👍 Solid — Keep Polishing';}
+  else if(score>=40){col='var(--warn)';gt='⚠️ Needs Real Work';}
+  else{col='var(--danger)';gt='❌ Major Overhaul Needed';}
+  ring.style.stroke=col;num.style.color=col;grade.textContent=gt;grade.style.color=col;
+  document.getElementById('fb-list').innerHTML=fb.map(f=>`<div class="fb-item ${f.t}">${f.m}</div>`).join('');
+  const sb=document.getElementById('sug-box');const sc=document.getElementById('sug-content');
+  if(sugs.length){sb.style.display='block';sc.innerHTML=sugs.map((s,i)=>`<p style="margin-bottom:${i<sugs.length-1?'8px':'0'};padding-left:10px;border-left:2px solid rgba(245,166,35,.3)">→ ${s}</p>`).join('');}
+  else sb.style.display='none';
+}
+
+/* STARTERS */
+let currentCat=Object.keys(STARTERS)[0];
+function initStarters(){
+  document.getElementById('cat-tabs').innerHTML=Object.keys(STARTERS).map(cat=>`<button class="cat-tab${cat===currentCat?' active':''}" onclick="selectCat('${cat}',this)">${cat}</button>`).join('');
+  renderStarters();
+}
+function selectCat(cat,btn){currentCat=cat;document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderStarters();}
+function renderStarters(){
+  document.getElementById('starters-grid').innerHTML=STARTERS[currentCat].map((s,i)=>`
+    <div class="starter-item" onclick="copyStarter(this,'${s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">
+      <span class="starter-text">${esc(s)}</span>
+      <span class="copy-btn">Copy</span>
+    </div>`).join('');
+}
+function copyStarter(el,text){
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn=el.querySelector('.copy-btn');btn.textContent='Copied!';btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);
+}
+
+/* PHOTO */
+function renderPhotoChecklist(){
+  document.getElementById('photo-checklist').innerHTML=PHOTO_TIPS.map((tip,i)=>{
+    const done=photoChecks.includes(i);
+    return `<div class="check-item${done?' done':''}" onclick="toggleCheck(${i})"><div class="check-box">${done?'✓':''}</div><span class="check-text">${tip}</span></div>`;
+  }).join('');
+}
+function toggleCheck(i){const pos=photoChecks.indexOf(i);if(pos===-1)photoChecks.push(i);else photoChecks.splice(pos,1);localStorage.setItem('gfg_photo_checks',JSON.stringify(photoChecks));renderPhotoChecklist();}
+
+/* TIPS */
+function renderDailyTips(){
+  const now=new Date();const seed=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const n=TIPS_POOL.length;
+  const i1=seed%n;let i2=(seed*3+7)%n;if(i2===i1)i2=(i2+1)%n;let i3=(seed*7+13)%n;if(i3===i1||i3===i2)i3=(i3+2)%n;
+  document.getElementById('tips-grid').innerHTML=[TIPS_POOL[i1],TIPS_POOL[i2],TIPS_POOL[i3]].map((t,idx)=>`<div class="tip-card" data-n="${idx+1}"><span class="tip-cat">${t.cat}</span><p class="tip-text">${t.text}</p></div>`).join('');
+}
+
+/* EXPORT */
+function exportData(){
+  const data={exported:new Date().toISOString(),streak,weeklyGoal,interactions,pipeline,favorites};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`gfgetter-${new Date().toISOString().slice(0,10)}.json`;a.click();showToast('✅ Data exported!');
+}
+
+/* CONFETTI */
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const cols=['#f5a623','#ff8c00','#ffffff','#ffd700','#ff6b35','#c4831a','#ffe066'];
+  const particles=Array.from({length:140},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height*.5-canvas.height*.5,w:Math.random()*11+5,h:Math.random()*6+3,color:cols[Math.floor(Math.random()*cols.length)],speed:Math.random()*4+2,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.18,drift:(Math.random()-.5)*2.5,opacity:1}));
+  let frame=0;
+  function tick(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.y+=p.speed;p.x+=p.drift;p.angle+=p.spin;if(frame>55)p.opacity-=.009;ctx.save();ctx.globalAlpha=Math.max(0,p.opacity);ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});frame++;if(frame<210)requestAnimationFrame(tick);else ctx.clearRect(0,0,canvas.width,canvas.height);}
+  tick();
+}
+
+/* AI PHOTO STUDIO */
+const POSES=[
+  {id:'casual-outdoor',icon:'🌿',name:'Casual Outdoor',  desc:'Natural, park or street',    prompt:'candid outdoor photo, casual relaxed style, natural daylight, park or city street background, confident natural expression'},
+  {id:'professional',  icon:'💼',name:'Professional',    desc:'Clean headshot, biz casual',  prompt:'professional headshot, business casual attire, clean neutral background, warm confident smile, soft natural light'},
+  {id:'gym',           icon:'💪',name:'Gym / Fitness',   desc:'Athletic, energetic',         prompt:'gym or fitness photo, athletic wear, energetic confident pose, flattering natural light'},
+  {id:'adventure',     icon:'🏔️',name:'Adventure',       desc:'Hiking, mountains',           prompt:'outdoor adventure photo, hiking attire, mountain or forest background, golden hour lighting, adventurous expression'},
+  {id:'night-out',     icon:'🥂',name:'Night Out',       desc:'Dressed up, city vibes',      prompt:'stylish evening photo, smart casual attire, city lights background, charismatic confident expression'},
+  {id:'beach',         icon:'🏖️',name:'Beach / Summer',  desc:'Sun, ocean, relaxed',         prompt:'beach summer photo, casual beach attire, ocean background, relaxed happy expression, golden hour sunlight'},
+  {id:'cafe',          icon:'☕',name:'Coffee Shop',     desc:'Relaxed, intellectual',       prompt:'coffee shop photo, smart casual clothing, cozy warm cafe with bokeh background, thoughtful relaxed expression'},
+  {id:'travel',        icon:'✈️',name:'Travel',          desc:'Exploring a new city',        prompt:'travel photo, casual attire, scenic landmark or city background, curious adventurous expression'},
+];
+let selectedPose=null,uploadedPhotoDataURL=null;
+
+function renderPoses(){
+  document.getElementById('pose-grid').innerHTML=POSES.map(p=>`
+    <div class="pose-card${selectedPose===p.id?' selected':''}" onclick="selectPose('${p.id}')">
+      <div class="pose-icon">${p.icon}</div>
+      <div class="pose-name">${p.name}</div>
+      <div class="pose-desc">${p.desc}</div>
+    </div>`).join('');
+}
+function selectPose(id){selectedPose=id;renderPoses();}
+
+function saveApiKey(){
+  const key=document.getElementById('or-api-key').value.trim();
+  if(!key)return;
+  localStorage.setItem('gfg_or_key',key);
+  studioToast('API key saved!');
+}
+
+function handlePhotoUpload(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    uploadedPhotoDataURL=e.target.result;
+    const preview=document.getElementById('uploaded-preview');
+    const placeholder=document.getElementById('upload-placeholder');
+    const zone=document.getElementById('upload-zone');
+    preview.src=uploadedPhotoDataURL;preview.style.display='block';
+    placeholder.style.display='none';zone.classList.add('has-photo');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function generatePhoto(){
+  const apiKey=document.getElementById('or-api-key').value.trim()||localStorage.getItem('gfg_or_key');
+  if(!apiKey){studioToast('Enter your OpenRouter API key first.','warn');return;}
+  if(!uploadedPhotoDataURL){studioToast('Upload a base photo first.','warn');return;}
+  if(!selectedPose){studioToast('Select a pose / style first.','warn');return;}
+
+  const pose=POSES.find(p=>p.id===selectedPose);
+  const extraNotes=document.getElementById('style-notes').value.trim();
+  const statusEl=document.getElementById('gen-status');
+  const statusText=document.getElementById('gen-status-text');
+  const btn=document.getElementById('generate-btn');
+
+  statusEl.style.display='block';btn.disabled=true;btn.textContent='⏳ Generating…';
+  document.getElementById('gen-results').style.display='none';
+  statusText.textContent='Generating your photo…';
+
+  try{
+    const userPrompt=[
+      `Edit this photo of me: ${pose.prompt}.`,
+      extraNotes,
+      'Keep my face and identity. High quality, photorealistic, professional photography.'
+    ].filter(Boolean).join(' ');
+
+    const resp=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json','HTTP-Referer':window.location.href,'X-Title':'GFGetter AI Photo Studio'},
+      body:JSON.stringify({
+        model:'google/gemini-3.1-flash-image-preview',
+        messages:[{role:'user',content:[
+          {type:'image_url',image_url:{url:uploadedPhotoDataURL}},
+          {type:'text',text:userPrompt}
+        ]}],
+        modalities:['image','text'],
+        image_config:{aspect_ratio:'4:5'},
+      })
+    });
+
+    if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||`API error ${resp.status}`);}
+
+    const data=await resp.json();
+    const images=data.choices?.[0]?.message?.images||[];
+    if(!images.length)throw new Error('No images returned. Check your model credits.');
+
+    document.getElementById('results-grid').innerHTML=images.map((img,i)=>{
+      const src=img.image_url?.url||'';
+      return `<div class="result-wrap"><img src="${src}" alt="Generated photo ${i+1}" loading="lazy"/><a href="${src}" download="ai-profile-${i+1}.png" class="dl-btn">⬇ Save</a></div>`;
+    }).join('');
+
+    const resultsEl=document.getElementById('gen-results');
+    resultsEl.style.display='block';
+    resultsEl.scrollIntoView({behavior:'smooth',block:'start'});
+
+  }catch(err){
+    studioToast(err.message,'err');console.error(err);
+  }finally{
+    statusEl.style.display='none';btn.disabled=false;btn.textContent='🍌 Generate with Nano Banana 2';
+  }
+}
+
+let _stToastTimer=null;
+function studioToast(msg,type=''){
+  let el=document.getElementById('studio-toast');
+  if(!el){el=document.createElement('div');el.id='studio-toast';el.className='studio-toast';document.body.appendChild(el);}
+  el.textContent=msg;el.className=`studio-toast${type?' '+type:''}`;
+  void el.offsetWidth;el.classList.add('show');
+  clearTimeout(_stToastTimer);_stToastTimer=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+/* TOAST */
+function showToast(msg){const old=document.querySelector('.toast');if(old)old.remove();const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800);}
+</script>
+</body>
+</html>

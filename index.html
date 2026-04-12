@@ -181,6 +181,32 @@ label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.7px;color:v
 .empty-st{text-align:center;padding:2.5rem;color:var(--muted)}
 .ei{font-size:2.8rem;display:block;margin-bottom:10px}
 
+/* INTERACTION CONTROLS */
+.int-controls{display:flex;flex-direction:column;gap:10px;margin-bottom:1rem}
+.int-search-input{background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;padding:10px 14px;width:100%;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.int-search-input::placeholder{color:var(--muted)}
+.int-search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+.int-filter-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.filter-chip{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.71rem;font-weight:500;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.filter-chip:hover{color:var(--text);border-color:var(--muted)}
+.filter-chip.active{background:var(--gold-dim);border-color:var(--gold-glow);color:var(--gold-dark)}
+.int-sort-sel{background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.71rem;padding:5px 10px;outline:none;cursor:pointer;margin-left:auto;flex-shrink:0;width:auto}
+.int-sort-sel option{background:var(--card);color:var(--text)}
+.int-sort-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+.star.hover{filter:none;transform:scale(1.08);opacity:.8}
+.int-card-toggle{background:none;border:none;cursor:pointer;font-size:.85rem;color:var(--muted);padding:4px 6px;border-radius:6px;transition:all .18s;line-height:1;flex-shrink:0}
+.int-card-toggle:hover{color:var(--gold);background:var(--gold-dim)}
+.int-card-extra{margin-top:10px;padding-top:10px;border-top:1px solid var(--border2);display:none}
+.int-card.expanded .int-card-extra{display:block}
+.int-card.expanded{border-color:rgba(232,168,37,.35)}
+.int-notes-full{font-size:.84rem;color:var(--text);line-height:1.65;margin-bottom:8px;white-space:pre-wrap}
+.no-results{text-align:center;padding:2rem;color:var(--muted);font-size:.87rem}
+.trend-badge{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;margin-top:4px;letter-spacing:.2px}
+.trend-up{background:rgba(22,163,74,.12);color:var(--success)}
+.trend-down{background:rgba(220,38,38,.08);color:var(--danger)}
+.trend-flat{background:rgba(107,154,114,.1);color:var(--muted)}
+.int-count-bar{font-size:.7rem;color:var(--muted);font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
 /* STATS */
 .stats-top{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-bottom:1.8rem}
 @media(max-width:800px){.stats-top{grid-template-columns:repeat(2,1fr)}}
@@ -448,9 +474,9 @@ footer{text-align:center;padding:2.5rem;color:var(--muted);font-size:.78rem;bord
         </select>
       </div>
       <div class="form-group"><label>How Did It Go?</label>
-        <div class="star-row" id="star-row">
-          <span class="star" onclick="setStars(1)">⭐</span><span class="star" onclick="setStars(2)">⭐</span>
-          <span class="star" onclick="setStars(3)">⭐</span><span class="star" onclick="setStars(4)">⭐</span><span class="star" onclick="setStars(5)">⭐</span>
+        <div class="star-row" id="star-row" onmouseleave="starLeave()">
+          <span class="star" onclick="setStars(1)" onmouseover="starHover(1)">⭐</span><span class="star" onclick="setStars(2)" onmouseover="starHover(2)">⭐</span>
+          <span class="star" onclick="setStars(3)" onmouseover="starHover(3)">⭐</span><span class="star" onclick="setStars(4)" onmouseover="starHover(4)">⭐</span><span class="star" onclick="setStars(5)" onmouseover="starHover(5)">⭐</span>
         </div>
       </div>
       <div class="form-group"><label>Outcome</label>
@@ -462,7 +488,24 @@ footer{text-align:center;padding:2.5rem;color:var(--muted);font-size:.78rem;bord
       <div class="form-group"><label>Notes</label><textarea id="int-notes" rows="3" placeholder="What happened? What could you improve?"></textarea></div>
       <button class="btn btn-gold" style="width:100%" onclick="addInteraction()">+ Log Interaction</button>
     </div>
-    <div id="int-list"><div class="empty-st"><span class="ei">💭</span><p>No interactions logged yet.<br>Get out there and start a conversation!</p></div></div>
+    <div>
+      <div class="int-controls">
+        <input class="int-search-input" id="int-search" placeholder="🔍 Search by name..." oninput="applyIntFilters()"/>
+        <div class="int-filter-row">
+          <button class="filter-chip active" onclick="setOutcomeFilter('',this)">All</button>
+          <button class="filter-chip" onclick="setOutcomeFilter('Got her number 📱',this)">📱 Number</button>
+          <button class="filter-chip" onclick="setOutcomeFilter('Set up a date 📅',this)">📅 Date</button>
+          <button class="filter-chip" onclick="setOutcomeFilter('Just talked',this)">💬 Talked</button>
+          <select class="int-sort-sel" id="int-sort" onchange="applyIntFilters()">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="best">Best ★</option>
+            <option value="worst">Worst ★</option>
+          </select>
+        </div>
+      </div>
+      <div id="int-list"><div class="empty-st"><span class="ei">💭</span><p>No interactions logged yet.<br>Get out there and start a conversation!</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -474,6 +517,7 @@ footer{text-align:center;padding:2.5rem;color:var(--muted);font-size:.78rem;bord
       <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-week" cx="50" cy="50" r="40" stroke="var(--gold)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
       <div class="ring-center"><span class="ring-val" id="stat-week">0</span><span class="ring-sub">/ <span id="wk-disp">5</span></span></div></div>
       <span class="stat-lbl">This Week</span>
+      <div id="trend-week" style="display:none"></div>
     </div>
     <div class="ring-stat">
       <div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="40"/><circle class="ring-fill" id="ring-total" cx="50" cy="50" r="40" stroke="var(--info)" style="stroke-dasharray:251;stroke-dashoffset:251"/></svg>
@@ -755,6 +799,8 @@ const STAGE_ICONS=["👁️","🗣️","📱","📅","❤️"];
 const STAGE_COLS=["#8b949e","#58a6ff","#f5a623","#ffc04d","#3fb950"];
 
 let currentRating=0,currentQuoteIdx=0,quoteTimer=null,pipeFilter='all';
+let intOutcomeFilter='';
+let expandedCards=new Set();
 let interactions=JSON.parse(localStorage.getItem('gfg_interactions')||'[]');
 let favorites   =JSON.parse(localStorage.getItem('gfg_favorites')   ||'[]');
 let photoChecks =JSON.parse(localStorage.getItem('gfg_photo_checks')||'[]');
@@ -859,7 +905,9 @@ function renderPipeline(){
 }
 
 /* TRACKER */
-function setStars(v){currentRating=v;document.querySelectorAll('#star-row .star').forEach((s,i)=>s.classList.toggle('on',i<v));}
+function setStars(v){currentRating=v;document.querySelectorAll('#star-row .star').forEach((s,i)=>s.classList.toggle('on',i<v));starLeave();}
+function starHover(v){document.querySelectorAll('#star-row .star').forEach((s,i)=>s.classList.toggle('hover',i<v));}
+function starLeave(){document.querySelectorAll('#star-row .star').forEach(s=>s.classList.remove('hover'));}
 function addInteraction(){
   const name=document.getElementById('int-name').value.trim();
   const where=document.getElementById('int-where').value;
@@ -877,28 +925,51 @@ function deleteInteraction(id){interactions=interactions.filter(i=>i.id!==id);lo
 function renderInteractions(){
   const el=document.getElementById('int-list');
   if(!interactions.length){el.className='';el.innerHTML='<div class="empty-st"><span class="ei">💭</span><p>No interactions logged yet.<br>Get out there and start a conversation!</p></div>';return;}
+  const search=(document.getElementById('int-search')||{value:''}).value.toLowerCase();
+  const sortF=(document.getElementById('int-sort')||{value:'newest'}).value;
+  let list=interactions.filter(i=>{
+    if(search&&!i.name.toLowerCase().includes(search))return false;
+    if(intOutcomeFilter&&i.outcome!==intOutcomeFilter)return false;
+    return true;
+  });
+  if(sortF==='oldest')list=[...list].sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+  else if(sortF==='best')list=[...list].sort((a,b)=>b.rating-a.rating);
+  else if(sortF==='worst')list=[...list].sort((a,b)=>a.rating-b.rating);
+  const total=interactions.length;const shown=list.length;
+  const countBar=`<div class="int-count-bar"><span>${shown===total?`${total} interaction${total!==1?'s':''}`:`${shown} of ${total} shown`}</span>${shown<total?`<button class="filter-chip" onclick="clearIntFilters()">✕ Clear</button>`:''}</div>`;
   el.className='int-list';
-  el.innerHTML=interactions.map(i=>{
+  if(!list.length){el.innerHTML=countBar+'<div class="no-results">No interactions match your filters.</div>';return;}
+  el.innerHTML=countBar+list.map(i=>{
     const d=new Date(i.ts);
     const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
     const stars='⭐'.repeat(i.rating)+'☆'.repeat(5-i.rating);
-    return `<div class="int-card">
+    const exp=expandedCards.has(i.id);
+    return `<div class="int-card${exp?' expanded':''}" id="icard-${i.id}">
       <div style="flex:1">
         <div class="int-name">${esc(i.name)}</div>
         <div class="int-meta"><span class="badge">${esc(i.where)}</span>${i.outcome?`<span class="badge" style="background:rgba(88,166,255,.1);color:var(--info);border-color:rgba(88,166,255,.2)">${esc(i.outcome)}</span>`:''}<span>${ds}</span></div>
         <div class="int-stars">${stars}</div>
-        ${i.notes?`<div class="int-notes">${esc(i.notes)}</div>`:''}
+        ${i.notes&&!exp?`<div class="int-notes">${esc(i.notes.length>90?i.notes.slice(0,87)+'…':i.notes)}</div>`:''}
+        ${exp&&i.notes?`<div class="int-card-extra"><div class="int-notes-full">${esc(i.notes)}</div></div>`:''}
       </div>
-      <button class="btn btn-danger btn-xs" onclick="deleteInteraction(${i.id})">🗑</button>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+        ${i.notes?`<button class="int-card-toggle" onclick="toggleCard(${i.id})" title="${exp?'Collapse':'Expand notes'}">${exp?'▲':'▼'}</button>`:''}
+        <button class="btn btn-danger btn-xs" onclick="deleteInteraction(${i.id})">🗑</button>
+      </div>
     </div>`;
   }).join('');
 }
+function toggleCard(id){if(expandedCards.has(id))expandedCards.delete(id);else expandedCards.add(id);renderInteractions();}
+function setOutcomeFilter(val,btn){intOutcomeFilter=val;document.querySelectorAll('.int-filter-row .filter-chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderInteractions();}
+function applyIntFilters(){renderInteractions();}
+function clearIntFilters(){intOutcomeFilter='';const si=document.getElementById('int-search');if(si)si.value='';const sf=document.getElementById('int-sort');if(sf)sf.value='newest';document.querySelectorAll('.int-filter-row .filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));renderInteractions();}
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 
 /* STATS */
 function updateStats(){
-  const now=new Date();const weekAgo=new Date(now-7*86400000);
+  const now=new Date();const weekAgo=new Date(now-7*86400000);const twoWeeksAgo=new Date(now-14*86400000);
   const wk=interactions.filter(i=>new Date(i.ts)>weekAgo).length;
+  const lastWk=interactions.filter(i=>{const d=new Date(i.ts);return d>twoWeeksAgo&&d<=weekAgo;}).length;
   const tot=interactions.length;
   const wins=interactions.filter(i=>i.rating>=4).length;
   const avg=tot?(interactions.reduce((s,i)=>s+(i.rating||0),0)/tot).toFixed(1):'—';
@@ -911,6 +982,8 @@ function updateStats(){
   setRing('ring-total',40,Math.min(100,(tot/50)*100));
   setRing('ring-avg',40,avg!=='—'?(parseFloat(avg)/5)*100:0);
   setRing('ring-win',40,winRate);
+  const twEl=document.getElementById('trend-week');
+  if(twEl){const diff=wk-lastWk;if(wk===0&&lastWk===0){twEl.style.display='none';}else{twEl.style.display='inline-block';twEl.className='trend-badge '+(diff>0?'trend-up':diff<0?'trend-down':'trend-flat');twEl.textContent=diff>0?`↑ +${diff} vs last wk`:diff<0?`↓ ${diff} vs last wk`:'= same as last wk';}}
   renderWeekChart();renderPlacesChart();
 }
 function setRing(id,r,pct){
